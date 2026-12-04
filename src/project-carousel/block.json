@@ -1,0 +1,101 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "oddpixel/project-carousel",
+	"version": "1.0.0",
+	"title": "Project Carousel",
+	"category": "media",
+	"icon": "slides",
+	"description": "Image carousel for showcasing projects, with arrow, dot or cursor-follow navigation, hover animations and a lightbox.",
+	"keywords": [ "carousel", "slider", "gallery", "project", "swiper", "oddpixel" ],
+	"textdomain": "oddpixel-project-carousel",
+	"supports": {
+		"html": false,
+		"anchor": true,
+		"align": [ "wide", "full" ],
+		"spacing": {
+			"margin": true
+		}
+	},
+	"attributes": {
+		"items": {
+			"type": "array",
+			"default": [],
+			"items": { "type": "object" }
+		},
+		"thumbnailSize": { "type": "string", "default": "large" },
+
+		"showTitle": { "type": "boolean", "default": false },
+		"showCaption": { "type": "boolean", "default": false },
+
+		"showArrowNavigation": { "type": "boolean", "default": false },
+		"arrowPosition": { "type": "string", "enum": [ "flex-start", "center", "flex-end" ], "default": "flex-end" },
+		"arrowSpacing": { "type": "object", "default": { "desktop": "15px", "tablet": "", "mobile": "" } },
+		"arrowSideOffset": { "type": "object", "default": { "desktop": "0px", "tablet": "", "mobile": "" } },
+		"arrowIcon": { "type": "string", "default": "chevron" },
+		"arrowButtonSize": { "type": "object", "default": { "desktop": "40px", "tablet": "", "mobile": "" } },
+		"arrowIconSize": { "type": "object", "default": { "desktop": "20px", "tablet": "", "mobile": "" } },
+		"arrowGap": { "type": "object", "default": { "desktop": "10px", "tablet": "", "mobile": "" } },
+		"arrowColor": { "type": "string", "default": "#333333" },
+		"arrowBgColor": { "type": "string", "default": "#f0f0f0" },
+		"arrowColorHover": { "type": "string", "default": "#ffffff" },
+		"arrowBgColorHover": { "type": "string", "default": "#333333" },
+		"arrowBorderRadius": { "type": "object", "default": { "desktop": "50%", "tablet": "", "mobile": "" } },
+
+		"cursorButtonText": { "type": "string", "default": "View Project" },
+		"showCursorButton": { "type": "boolean", "default": true },
+		"cursorButtonIcon": { "type": "string", "default": "none" },
+		"cursorButtonIconPosition": { "type": "string", "enum": [ "left", "right" ], "default": "right" },
+		"cursorTypography": { "type": "object", "default": { "fontFamily": "", "fontSize": "14px", "fontWeight": "500", "lineHeight": "", "letterSpacing": "", "textTransform": "" } },
+		"cursorTextColor": { "type": "string", "default": "#ffffff" },
+		"cursorBgColor": { "type": "string", "default": "rgba(0, 0, 0, 0.8)" },
+		"cursorPadding": { "type": "object", "default": { "top": "10px", "right": "20px", "bottom": "10px", "left": "20px" } },
+		"cursorBorderRadius": { "type": "string", "default": "5px" },
+		"cursorArrowColor": { "type": "string", "default": "#ffffff" },
+
+		"imageFit": { "type": "string", "enum": [ "fixed_height", "aspect_ratio" ], "default": "fixed_height" },
+		"height": { "type": "object", "default": { "desktop": "500px", "tablet": "400px", "mobile": "300px" } },
+		"maxHeight": { "type": "object", "default": { "desktop": "400px", "tablet": "350px", "mobile": "300px" } },
+		"maxWidth": { "type": "object", "default": { "desktop": "400px", "tablet": "300px", "mobile": "250px" } },
+		"slidesGap": { "type": "object", "default": { "desktop": 20, "tablet": 15, "mobile": 10 } },
+		"navigationType": { "type": "string", "enum": [ "none", "side_by_side", "follow" ], "default": "side_by_side" },
+		"sideArrowColor": { "type": "string", "default": "#47c3e3" },
+
+		"paginationPosition": { "type": "object", "default": { "desktop": "none", "tablet": "", "mobile": "" } },
+		"paginationGap": { "type": "object", "default": { "desktop": "20px", "tablet": "15px", "mobile": "10px" } },
+		"dotSize": { "type": "object", "default": { "desktop": "10px", "tablet": "", "mobile": "" } },
+		"dotColor": { "type": "string", "default": "rgba(0, 0, 0, 0.5)" },
+		"dotBorder": { "type": "object", "default": {} },
+		"dotActiveSize": { "type": "object", "default": { "desktop": "10px", "tablet": "", "mobile": "" } },
+		"dotActiveColor": { "type": "string", "default": "#000000" },
+		"dotActiveBorder": { "type": "object", "default": {} },
+
+		"slidesPerGroup": { "type": "object", "default": { "desktop": 1, "tablet": 1, "mobile": 1 } },
+		"animationSpeed": { "type": "object", "default": { "desktop": 300, "tablet": 300, "mobile": 300 } },
+		"centeredSlides": { "type": "boolean", "default": false },
+		"loop": { "type": "boolean", "default": false },
+
+		"wrapperPadding": { "type": "object", "default": { "desktop": {}, "tablet": {}, "mobile": {} } },
+		"borderRadius": { "type": "object", "default": { "desktop": {}, "tablet": {}, "mobile": {} } },
+		"imageHoverAnimation": { "type": "string", "default": "" },
+		"imageAnimationDuration": { "type": "number", "default": 800 },
+
+		"titleTypography": { "type": "object", "default": {} },
+		"titleColor": { "type": "string", "default": "" },
+		"captionTypography": { "type": "object", "default": {} },
+		"captionColor": { "type": "string", "default": "" },
+		"contentPadding": { "type": "object", "default": { "desktop": { "top": "10px", "right": "10px", "bottom": "10px", "left": "10px" }, "tablet": {}, "mobile": {} } },
+		"contentBackground": { "type": "string", "default": "" }
+	},
+	"example": {
+		"attributes": {
+			"showTitle": true,
+			"showCaption": true
+		}
+	},
+	"editorScript": "file:./index.js",
+	"editorStyle": "file:./index.css",
+	"style": "file:./style-index.css",
+	"viewScript": "file:./view.js",
+	"render": "file:./render.php"
+}

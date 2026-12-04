@@ -1,0 +1,487 @@
+/**
+ * Editor-only chrome for the Project Carousel block: canvas tweaks and
+ * inspector controls. Carousel visuals live in style.scss.
+ */
+
+$spc-gray-100: #f0f0f0;
+$spc-gray-300: #ddd;
+$spc-gray-700: #757575;
+$spc-gray-900: #1e1e1e;
+$spc-radius: 2px;
+$spc-theme: var(--wp-admin-theme-color, #3858e9);
+
+/* ------------------------------------------------------------------ *
+ * Canvas
+ * ------------------------------------------------------------------ */
+
+.wp-block-oddpixel-project-carousel.spc {
+	// Dragging is disabled in the editor (clicks select the block instead).
+	.spc-slide,
+	.spc-slide:active {
+		cursor: default;
+	}
+
+	.spc-slide img {
+		-webkit-user-drag: none;
+		user-select: none;
+	}
+}
+
+.wp-block-oddpixel-project-carousel.spc-editor-empty {
+	.components-placeholder {
+		min-height: 200px;
+	}
+}
+
+/* ------------------------------------------------------------------ *
+ * Responsive control (label + device switcher)
+ * ------------------------------------------------------------------ */
+
+.spc-responsive-control {
+	margin-bottom: 16px;
+
+	&__header {
+		display: flex;
+		align-items: center;
+		gap: 4px;
+		margin-bottom: 8px;
+		min-height: 24px;
+
+		.components-base-control__label {
+			margin-bottom: 0;
+		}
+	}
+
+	&__label {
+		flex: 0 1 auto;
+		margin-right: auto;
+	}
+
+	&--box &__header {
+		justify-content: flex-end;
+		margin-bottom: 4px;
+	}
+
+	&__reset.components-button {
+		color: $spc-gray-700;
+	}
+
+	&__hint {
+		margin: 6px 0 0;
+		font-size: 12px;
+		font-style: normal;
+		color: $spc-gray-700;
+	}
+}
+
+.spc-device-switcher {
+	display: inline-flex;
+	gap: 0;
+	margin-left: auto;
+
+	.spc-responsive-control__label + & {
+		margin-left: 0;
+	}
+
+	.components-button.spc-device-switcher__button {
+		min-width: 24px;
+		width: 24px;
+		height: 24px;
+		padding: 0;
+		color: $spc-gray-700;
+
+		svg {
+			width: 18px;
+			height: 18px;
+		}
+
+		&.is-pressed {
+			color: #fff;
+			background: $spc-gray-900;
+		}
+	}
+}
+
+/* ------------------------------------------------------------------ *
+ * Length control (unit input + slider)
+ * ------------------------------------------------------------------ */
+
+.spc-length-control {
+	margin: 0 0 16px;
+	padding: 0;
+	border: 0;
+	min-width: 0;
+
+	.spc-responsive-control & {
+		margin-bottom: 0;
+	}
+
+	&__label {
+		display: block;
+		margin-bottom: 8px;
+		padding: 0;
+		font-size: 11px;
+		font-weight: 500;
+		line-height: 1.4;
+		text-transform: uppercase;
+	}
+
+	&__row {
+		display: flex;
+		align-items: center;
+		gap: 16px;
+	}
+
+	&__input {
+		flex: 0 0 96px;
+		min-width: 0;
+	}
+
+	&__slider {
+		flex: 1 1 auto;
+		min-width: 0;
+
+		.components-base-control__field {
+			margin-bottom: 0;
+		}
+	}
+
+	&__help {
+		margin: 6px 0 0;
+		font-size: 12px;
+		color: $spc-gray-700;
+	}
+}
+
+/* ------------------------------------------------------------------ *
+ * Colour control
+ * ------------------------------------------------------------------ */
+
+.spc-color-control {
+	margin-bottom: 8px;
+
+	&__dropdown {
+		display: block;
+		width: 100%;
+	}
+
+	.components-button.spc-color-control__toggle {
+		width: 100%;
+		height: auto;
+		min-height: 40px;
+		padding: 8px 12px;
+		border: 1px solid $spc-gray-300;
+		border-radius: $spc-radius;
+		text-align: left;
+
+		&:hover {
+			border-color: $spc-gray-700;
+		}
+
+		&[aria-expanded="true"] {
+			border-color: $spc-theme;
+			box-shadow: inset 0 0 0 1px $spc-theme;
+		}
+
+		.spc-color-control__row {
+			display: flex;
+			align-items: center;
+			gap: 8px;
+			width: 100%;
+		}
+	}
+
+	&__swatch.component-color-indicator {
+		flex: 0 0 auto;
+		width: 20px;
+		height: 20px;
+		// Checkerboard so translucent colours read as such.
+		background-image:
+			linear-gradient(45deg, #ccc 25%, transparent 25%),
+			linear-gradient(-45deg, #ccc 25%, transparent 25%),
+			linear-gradient(45deg, transparent 75%, #ccc 75%),
+			linear-gradient(-45deg, transparent 75%, #ccc 75%);
+		background-size: 8px 8px;
+		background-position: 0 0, 0 4px, 4px -4px, -4px 0;
+		position: relative;
+		overflow: hidden;
+	}
+
+	&__label {
+		flex: 1 1 auto;
+		color: $spc-gray-900;
+	}
+
+	&__value {
+		flex: 0 1 auto;
+		max-width: 45%;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+		font-size: 11px;
+		color: $spc-gray-700;
+		font-family: Menlo, Consolas, monospace;
+	}
+
+	&__help {
+		margin: 6px 0 0;
+		font-size: 12px;
+		color: $spc-gray-700;
+	}
+}
+
+.spc-color-control__popover .components-popover__content {
+	width: 260px;
+}
+
+.spc-color-control__content {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	padding-bottom: 12px;
+
+	.components-circular-option-picker {
+		padding: 0 16px;
+	}
+
+	.spc-color-control__actions {
+		display: flex;
+		justify-content: flex-end;
+		gap: 4px;
+		padding: 0 16px;
+	}
+}
+
+/* ------------------------------------------------------------------ *
+ * Typography control
+ * ------------------------------------------------------------------ */
+
+.spc-typography-control {
+	margin: 0 0 16px;
+	padding: 12px;
+	border: 1px solid $spc-gray-300;
+	border-radius: $spc-radius;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+
+	&__header {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		min-height: 24px;
+	}
+
+	&__legend {
+		float: left; // Lets the legend sit inside the flex header.
+		padding: 0;
+		font-size: 11px;
+		font-weight: 500;
+		text-transform: uppercase;
+	}
+
+	&__grid {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 12px;
+	}
+}
+
+/* ------------------------------------------------------------------ *
+ * Carousel items list
+ * ------------------------------------------------------------------ */
+
+.spc-items {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	margin-bottom: 12px;
+
+	&__empty {
+		color: $spc-gray-700;
+	}
+
+	&__size {
+		margin-top: 8px;
+	}
+}
+
+.components-button.spc-items__add {
+	width: 100%;
+	justify-content: center;
+	margin-bottom: 16px;
+}
+
+.spc-item {
+	border: 1px solid $spc-gray-300;
+	border-radius: $spc-radius;
+	background: #fff;
+
+	&.is-open {
+		border-color: $spc-gray-700;
+	}
+
+	&__header {
+		display: flex;
+		align-items: center;
+		gap: 2px;
+		padding-right: 4px;
+	}
+
+	.components-button.spc-item__toggle {
+		flex: 1 1 auto;
+		min-width: 0;
+		height: auto;
+		min-height: 48px;
+		padding: 6px 8px;
+		gap: 8px;
+		justify-content: flex-start;
+		text-align: left;
+
+		svg {
+			margin-left: auto;
+			flex: 0 0 auto;
+		}
+	}
+
+	&__thumb {
+		flex: 0 0 36px;
+		width: 36px;
+		height: 36px;
+		border-radius: $spc-radius;
+		background: $spc-gray-100;
+		overflow: hidden;
+
+		img {
+			display: block;
+			width: 100%;
+			height: 100%;
+			object-fit: cover;
+		}
+	}
+
+	&__name {
+		flex: 1 1 auto;
+		min-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	&__body {
+		display: flex;
+		flex-direction: column;
+		gap: 12px;
+		padding: 12px;
+		border-top: 1px solid $spc-gray-300;
+	}
+
+	&__media {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 8px;
+	}
+
+	&__preview {
+		display: block;
+		max-width: 100%;
+		max-height: 140px;
+		border-radius: $spc-radius;
+		background: $spc-gray-100;
+	}
+
+	&__url {
+		width: 100%;
+
+		input[type="text"] {
+			width: 100%;
+		}
+	}
+
+	&__actions {
+		display: flex;
+		justify-content: flex-end;
+	}
+}
+
+/* ------------------------------------------------------------------ *
+ * Misc inspector bits
+ * ------------------------------------------------------------------ */
+
+.spc-notice.components-notice {
+	margin: 0 0 16px;
+}
+
+.spc-icon-set-control {
+	margin-bottom: 16px;
+
+	&__options {
+		display: grid;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		gap: 6px;
+		margin-top: 8px;
+	}
+
+	.components-button.spc-icon-set-control__option {
+		justify-content: center;
+		height: 40px;
+		padding: 0 4px;
+		gap: 0;
+		border: 1px solid $spc-gray-300;
+		border-radius: $spc-radius;
+
+		&.is-pressed {
+			border-color: $spc-gray-900;
+		}
+	}
+
+	&__svg {
+		display: inline-flex;
+
+		svg {
+			width: 16px;
+			height: 16px;
+		}
+	}
+}
+
+.spc-cursor-icon-control {
+	position: relative;
+	margin-bottom: 16px;
+
+	&__preview {
+		position: absolute;
+		right: 36px;
+		bottom: 12px;
+		display: inline-flex;
+		pointer-events: none;
+		color: $spc-gray-900;
+
+		svg {
+			width: 16px;
+			height: 16px;
+		}
+	}
+}
+
+.spc-state-tabs {
+	margin-bottom: 16px;
+
+	.components-tab-panel__tabs {
+		margin-bottom: 12px;
+		border-bottom: 1px solid $spc-gray-300;
+	}
+
+	&__panel {
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+	}
+}
+
+.spc-box-field,
+.spc-border-field {
+	margin-bottom: 16px;
+}

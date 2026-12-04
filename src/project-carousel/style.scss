@@ -1,0 +1,754 @@
+/**
+ * Project Carousel: frontend + editor canvas styles (compiled to style-index.css).
+ *
+ * Swiper's own CSS (core, navigation, pagination, a11y) is inlined here at build
+ * time: sass-loader resolves the package's `exports` ("swiper/css", "swiper/css/…")
+ * and Sass includes the plain CSS files verbatim. Swiper 12 ships its CSS with
+ * native CSS nesting, which is kept as is (Swiper 12 requires a browser with
+ * CSS nesting support anyway).
+ *
+ * RTL: wp-scripts also emits style-index-rtl.css through rtlcss, and its cssnano
+ * step strips every comment first, so rtlcss directives cannot be used. Rules
+ * that must not be mirrored (the cursor, positioned in viewport coordinates)
+ * therefore avoid physical left/right properties and translate X literals:
+ * JS sets `left` inline and the X offsets live in custom properties, which
+ * rtlcss leaves alone. The side-nav buttons are positioned explicitly below so
+ * the mirrored Swiper navigation rules do not matter.
+ */
+@use "swiper/css";
+@use "swiper/css/navigation";
+@use "swiper/css/pagination";
+@use "swiper/css/a11y";
+
+$bp-tablet-max: 1024px;
+$bp-mobile-max: 767px;
+$bp-tablet-min: 768px;
+$bp-desktop-min: 1025px;
+
+$side-nav-size: 38.521px;
+$ease-out-cubic: cubic-bezier(0.33, 1, 0.68, 1);
+
+/**
+ * Resolves responsive custom properties emitted by getStyleVars / oddpixel_pcb_style_vars
+ * (--spc-x, --spc-x-tablet, --spc-x-mobile) into --_x, with per-device inheritance
+ * (mobile → tablet → desktop). Consumers use var(--_x, <default>).
+ * Accepts a list of names and emits one rule per breakpoint.
+ */
+@mixin responsive-vars($names...) {
+	@each $name in $names {
+		--_#{$name}: var(--spc-#{$name});
+	}
+
+	@media (max-width: $bp-tablet-max) {
+		@each $name in $names {
+			--_#{$name}: var(--spc-#{$name}-tablet, var(--spc-#{$name}));
+		}
+	}
+
+	@media (max-width: $bp-mobile-max) {
+		@each $name in $names {
+			--_#{$name}: var(--spc-#{$name}-mobile, var(--spc-#{$name}-tablet, var(--spc-#{$name})));
+		}
+	}
+}
+
+/* -------------------------------------------------------------------------- */
+/* Block wrapper                                                              */
+/* -------------------------------------------------------------------------- */
+
+.spc {
+	--swiper-wrapper-transition-timing-function: #{$ease-out-cubic};
+	position: relative;
+	box-sizing: border-box;
+
+	@include responsive-vars(
+		height,
+		max-height,
+		max-width,
+		wrapper-padding,
+		slide-radius,
+		pagination-gap,
+		dot-size,
+		dot-active-size,
+		arrow-spacing,
+		arrow-offset,
+		arrow-gap,
+		arrow-size,
+		arrow-radius,
+		arrow-icon-size,
+		content-padding
+	);
+}
+
+/* Carousel container (.swiper). */
+.spc .spc-swiper {
+	padding: var(--_wrapper-padding, 0);
+}
+
+.spc .swiper-wrapper {
+	height: auto; // Deliberate fix vs the original: only the image gets a fixed height.
+	transition-timing-function: $ease-out-cubic;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Slides                                                                     */
+/* -------------------------------------------------------------------------- */
+
+.spc .spc-slide {
+	display: block;
+	position: relative;
+	width: auto;
+	height: auto;
+	align-self: flex-start;
+	overflow: hidden;
+	border-radius: var(--_slide-radius, 0);
+	color: inherit;
+	text-decoration: none;
+	cursor: grab;
+	box-shadow: none;
+
+	&:hover,
+	&:focus {
+		color: inherit;
+		text-decoration: none;
+	}
+
+	&:active {
+		cursor: grabbing;
+	}
+
+	&:focus-visible {
+		outline: 2px solid currentColor;
+		outline-offset: -2px;
+	}
+}
+
+.spc .spc-slide__media {
+	position: relative;
+	overflow: hidden;
+	line-height: 0;
+}
+
+.spc .spc-slide__img {
+	display: block;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	box-shadow: none;
+	border-radius: var(--_slide-radius, 0);
+	transition: transform var(--spc-anim-duration, 800ms);
+	-webkit-user-drag: none;
+	user-select: none;
+}
+
+/* Fixed height: the image width follows its aspect ratio. */
+.spc--fit-fixed .spc-slide__img {
+	width: auto;
+	max-width: none;
+	height: var(--_height, 500px);
+}
+
+/* Aspect ratio: bounded by max width / height. */
+.spc--fit-aspect .spc-slide {
+	max-width: var(--_max-width, 400px);
+}
+
+.spc--fit-aspect .spc-slide__img {
+	width: auto;
+	max-width: 100%;
+	height: auto;
+	max-height: var(--_max-height, 400px);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Title / caption                                                            */
+/* -------------------------------------------------------------------------- */
+
+.spc .spc-slide__content {
+	position: relative;
+	box-sizing: border-box;
+	// Never widen the slide beyond its image: the text wraps at the image width.
+	width: 0;
+	min-width: 100%;
+	padding: var(--_content-padding, 10px);
+	background: var(--spc-content-bg, transparent);
+}
+
+.spc .spc-slide__title,
+.spc .spc-slide__caption,
+.spc .spc-slide__separator {
+	display: inline;
+}
+
+.spc .spc-slide__title {
+	color: var(--spc-title-color, inherit);
+	font-family: var(--spc-title-font-family, inherit);
+	font-size: var(--spc-title-font-size, inherit);
+	font-weight: var(--spc-title-font-weight, inherit);
+	line-height: var(--spc-title-line-height, inherit);
+	letter-spacing: var(--spc-title-letter-spacing, inherit);
+	text-transform: var(--spc-title-text-transform, inherit);
+}
+
+.spc .spc-slide__caption {
+	color: var(--spc-caption-color, inherit);
+	font-family: var(--spc-caption-font-family, inherit);
+	font-size: var(--spc-caption-font-size, inherit);
+	font-weight: var(--spc-caption-font-weight, inherit);
+	line-height: var(--spc-caption-line-height, inherit);
+	letter-spacing: var(--spc-caption-letter-spacing, inherit);
+	text-transform: var(--spc-caption-text-transform, inherit);
+}
+
+.spc .spc-slide__separator {
+	color: var(--spc-title-color, var(--spc-caption-color, inherit));
+}
+
+/* -------------------------------------------------------------------------- */
+/* Hover animations                                                           */
+/* -------------------------------------------------------------------------- */
+
+@mixin slide-hover {
+	.spc-slide:hover .spc-slide__img,
+	.spc-slide:focus-visible .spc-slide__img {
+		@content;
+	}
+}
+
+.spc--hover-grow {
+	@include slide-hover {
+		transform: scale(1.1);
+	}
+}
+
+.spc--hover-shrink-contained {
+	.spc-slide__img {
+		transform: scale(1.17);
+	}
+
+	@include slide-hover {
+		transform: scale(1);
+	}
+}
+
+.spc--hover-move-contained-left,
+.spc--hover-move-contained-right,
+.spc--hover-move-contained-top,
+.spc--hover-move-contained-bottom {
+	.spc-slide__img {
+		--spc-translate: 0, 0;
+		transform: scale(1.2) translate(var(--spc-translate));
+	}
+}
+
+$move-directions: (
+	left: "-8%, 0",
+	right: "8%, 0",
+	top: "0, -8%",
+	bottom: "0, 8%",
+);
+
+@each $dir, $value in $move-directions {
+	.spc--hover-move-contained-#{$dir} {
+		@include slide-hover {
+			--spc-translate: #{$value};
+		}
+	}
+}
+
+/* -------------------------------------------------------------------------- */
+/* Pagination (one Swiper drives both containers; CSS picks one per device)    */
+/* -------------------------------------------------------------------------- */
+
+.spc .spc-swiper > .spc-pagination {
+	display: none;
+	position: relative;
+	inset: auto;
+	width: 100%;
+	transform: none;
+	line-height: 0;
+	text-align: center;
+}
+
+.spc .spc-swiper > .spc-pagination--top {
+	margin-bottom: var(--_pagination-gap, 20px);
+}
+
+.spc .spc-swiper > .spc-pagination--bottom {
+	margin-top: var(--_pagination-gap, 20px);
+}
+
+@media (min-width: $bp-desktop-min) {
+	.spc--pag-desktop-top .spc-swiper > .spc-pagination--top,
+	.spc--pag-desktop-bottom .spc-swiper > .spc-pagination--bottom {
+		display: block;
+	}
+}
+
+@media (min-width: $bp-tablet-min) and (max-width: $bp-tablet-max) {
+	.spc--pag-tablet-top .spc-swiper > .spc-pagination--top,
+	.spc--pag-tablet-bottom .spc-swiper > .spc-pagination--bottom {
+		display: block;
+	}
+}
+
+@media (max-width: $bp-mobile-max) {
+	.spc--pag-mobile-top .spc-swiper > .spc-pagination--top,
+	.spc--pag-mobile-bottom .spc-swiper > .spc-pagination--bottom {
+		display: block;
+	}
+}
+
+// Keep Swiper's "not enough slides" / disabled states working over the display rules above.
+.spc .spc-swiper > .spc-pagination.swiper-pagination-lock,
+.spc .spc-swiper > .spc-pagination.swiper-pagination-disabled {
+	display: none;
+}
+
+.spc .swiper-pagination-bullet {
+	box-sizing: border-box;
+	width: var(--_dot-size, 10px);
+	height: var(--_dot-size, 10px);
+	vertical-align: middle;
+	background: var(--spc-dot-color, rgba(0, 0, 0, 0.5));
+	border: var(--spc-dot-border-width, 0) var(--spc-dot-border-style, solid) var(--spc-dot-border-color, currentColor);
+	opacity: 1;
+	transition: background-color 0.3s, width 0.3s, height 0.3s;
+}
+
+.spc .swiper-pagination-bullet-active {
+	width: var(--_dot-active-size, var(--_dot-size, 10px));
+	height: var(--_dot-active-size, var(--_dot-size, 10px));
+	background: var(--spc-dot-active-color, #000);
+	border-width: var(--spc-dot-active-border-width, var(--spc-dot-border-width, 0));
+	border-style: var(--spc-dot-active-border-style, var(--spc-dot-border-style, solid));
+	border-color: var(--spc-dot-active-border-color, var(--spc-dot-border-color, currentColor));
+}
+
+.spc .swiper-pagination-bullet:focus-visible {
+	outline: 2px solid var(--spc-dot-active-color, #000);
+	outline-offset: 2px;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Side-by-side navigation (Swiper's absolutely positioned prev/next)          */
+/* -------------------------------------------------------------------------- */
+
+.spc .spc-side-nav {
+	color: var(--spc-side-arrow-color, #47c3e3);
+}
+
+.spc .spc-side-nav .swiper-button-prev,
+.spc .spc-side-nav .swiper-button-next {
+	width: $side-nav-size;
+	height: $side-nav-size;
+	margin-top: calc(#{$side-nav-size} / -2);
+	padding: 0;
+	color: inherit;
+	background: none;
+
+	&::after,
+	&::before {
+		content: none;
+		display: none;
+	}
+
+	svg {
+		display: block;
+		width: 100%;
+		height: 100%;
+		fill: none;
+		overflow: visible;
+	}
+
+	&:focus-visible {
+		outline: 2px solid currentColor;
+		outline-offset: 2px;
+	}
+}
+
+.spc .spc-swiper.swiper-rtl .spc-side-nav svg {
+	transform: scaleX(-1);
+}
+
+// Explicit sides (mirrored on purpose by the RTL build: prev on the right in RTL).
+.spc .spc-side-nav .spc-side-nav__prev {
+	left: 4px;
+	right: auto;
+}
+
+.spc .spc-side-nav .spc-side-nav__next {
+	right: 4px;
+	left: auto;
+}
+
+@media (max-width: $bp-mobile-max) {
+	.spc .spc-side-nav {
+		display: none;
+	}
+}
+
+/* -------------------------------------------------------------------------- */
+/* Arrow buttons above the carousel                                           */
+/* -------------------------------------------------------------------------- */
+
+.spc .spc-arrows {
+	display: flex;
+	flex-wrap: nowrap;
+	align-items: center;
+	justify-content: var(--spc-arrow-justify, flex-end);
+	gap: var(--_arrow-gap, 10px);
+	margin-bottom: var(--_arrow-spacing, 15px);
+}
+
+.spc--arrows-start .spc-arrows {
+	margin-left: var(--_arrow-offset, 0px);
+}
+
+.spc--arrows-end .spc-arrows {
+	margin-right: var(--_arrow-offset, 0px);
+}
+
+.spc .spc-arrow {
+	appearance: none;
+	box-sizing: border-box;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex: 0 0 auto;
+	width: var(--_arrow-size, 40px);
+	min-width: 0;
+	height: var(--_arrow-size, 40px);
+	min-height: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	border-radius: var(--_arrow-radius, 50%);
+	box-shadow: none;
+	background: var(--spc-arrow-bg, #f0f0f0);
+	color: var(--spc-arrow-color, #333);
+	font: inherit;
+	line-height: 1;
+	letter-spacing: normal;
+	text-transform: none;
+	text-decoration: none;
+	cursor: pointer;
+	transition: all 0.3s ease;
+
+	&:hover,
+	&:focus-visible {
+		background: var(--spc-arrow-bg-hover, #333);
+		color: var(--spc-arrow-color-hover, #fff);
+	}
+
+	&:focus {
+		outline: none;
+	}
+
+	&:focus-visible {
+		outline: 2px solid var(--spc-arrow-bg-hover, #333);
+		outline-offset: 2px;
+	}
+
+	&.swiper-button-disabled,
+	&:disabled {
+		opacity: 0.35;
+		cursor: default;
+		background: var(--spc-arrow-bg, #f0f0f0);
+		color: var(--spc-arrow-color, #333);
+	}
+
+	&.swiper-button-lock {
+		display: none;
+	}
+}
+
+.spc .spc-arrow__icon {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	line-height: 0;
+
+	svg {
+		display: block;
+		width: var(--_arrow-icon-size, 20px);
+		height: var(--_arrow-icon-size, 20px);
+		transition: all 0.3s;
+	}
+}
+
+/* -------------------------------------------------------------------------- */
+/* Follow cursor (appended to <body>, styled through inline custom properties) */
+/* -------------------------------------------------------------------------- */
+
+// Positioned in viewport coordinates from JS (which also sets `left: 0` inline,
+// out of rtlcss' reach). No physical left/right or translate X literals here.
+.spc-cursor {
+	position: fixed;
+	top: 0;
+	z-index: 999999;
+	pointer-events: none;
+	opacity: 0;
+	transition: opacity 0.3s ease-out;
+	will-change: transform, opacity;
+	color: var(--spc-cursor-color, #fff);
+	font-family: var(--spc-cursor-font-family, inherit);
+	font-size: var(--spc-cursor-font-size, 14px);
+	font-weight: var(--spc-cursor-font-weight, 500);
+	line-height: var(--spc-cursor-line-height, normal);
+	letter-spacing: var(--spc-cursor-letter-spacing, normal);
+	text-transform: var(--spc-cursor-text-transform, none);
+
+	&.is-visible {
+		opacity: 1;
+	}
+}
+
+.spc-cursor__inner {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	white-space: nowrap;
+	--_spc-cursor-dx: 20px;
+	transform: translate(var(--_spc-cursor-dx), 20px);
+	transition: transform 0.2s;
+}
+
+.spc-cursor[data-zone="left"] .spc-cursor__inner {
+	--_spc-cursor-dx: -80px;
+}
+
+.spc-cursor__arrow,
+.spc-cursor__button {
+	display: none;
+}
+
+.spc-cursor__arrow {
+	color: var(--spc-cursor-arrow-color, #fff);
+	line-height: 0;
+
+	svg {
+		display: block;
+	}
+}
+
+.spc-cursor[data-zone="left"] .spc-cursor__arrow--left,
+.spc-cursor[data-zone="right"] .spc-cursor__arrow--right {
+	display: block;
+}
+
+.spc-cursor[data-zone="center"] .spc-cursor__button {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	padding: var(--spc-cursor-padding, 10px 20px);
+	border-radius: var(--spc-cursor-radius, 5px);
+	background: var(--spc-cursor-bg, rgba(0, 0, 0, 0.8));
+}
+
+.spc-cursor__icon {
+	display: inline-flex;
+	line-height: 0;
+
+	svg {
+		display: block;
+		width: 1em;
+		height: 1em;
+	}
+}
+
+/* -------------------------------------------------------------------------- */
+/* Lightbox (one per page, appended to <body>)                                */
+/* -------------------------------------------------------------------------- */
+
+.spc-lightbox {
+	position: fixed;
+	inset: 0;
+	z-index: 1000000;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	padding: 56px 72px;
+	opacity: 0;
+	transition: opacity 0.2s ease-out;
+	color: #fff;
+	font-size: 15px;
+	line-height: 1.5;
+
+	&[hidden] {
+		display: none;
+	}
+
+	&.is-open {
+		opacity: 1;
+	}
+
+	*,
+	*::before,
+	*::after {
+		box-sizing: border-box;
+	}
+}
+
+.spc-lightbox__backdrop {
+	position: absolute;
+	inset: 0;
+	background: rgba(0, 0, 0, 0.9);
+}
+
+.spc-lightbox__figure {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	width: 100%;
+	height: 100%;
+	margin: 0;
+	padding: 0;
+}
+
+.spc-lightbox__img {
+	display: block;
+	flex: 0 1 auto;
+	width: auto;
+	max-width: 100%;
+	height: auto;
+	min-height: 0;
+	max-height: 100%;
+	margin: 0;
+	object-fit: contain;
+	transition: opacity 0.2s;
+
+	.spc-lightbox.is-loading & {
+		opacity: 0.4;
+	}
+}
+
+.spc-lightbox__caption {
+	flex: 0 0 auto;
+	max-width: 60em;
+	margin: 12px 0 0;
+	padding: 0;
+	color: inherit;
+	text-align: center;
+
+	&[hidden] {
+		display: none;
+	}
+}
+
+.spc-lightbox__counter {
+	position: absolute;
+	top: 16px;
+	left: 20px;
+	font-size: 13px;
+	opacity: 0.75;
+	font-variant-numeric: tabular-nums;
+
+	&[hidden] {
+		display: none;
+	}
+}
+
+.spc-lightbox__btn {
+	appearance: none;
+	position: absolute;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 48px;
+	min-width: 0;
+	height: 48px;
+	min-height: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	box-shadow: none;
+	background: transparent;
+	color: inherit;
+	line-height: 0;
+	cursor: pointer;
+	transition: background-color 0.2s;
+
+	&:hover,
+	&:focus-visible {
+		background: rgba(255, 255, 255, 0.15);
+		color: inherit;
+	}
+
+	&:focus {
+		outline: none;
+	}
+
+	&:focus-visible {
+		outline: 2px solid #fff;
+		outline-offset: 2px;
+	}
+
+	&[hidden] {
+		display: none;
+	}
+
+	svg {
+		display: block;
+	}
+}
+
+.spc-lightbox__close {
+	top: 8px;
+	right: 8px;
+}
+
+.spc-lightbox__prev,
+.spc-lightbox__next {
+	top: 50%;
+	margin-top: -24px;
+}
+
+.spc-lightbox__prev {
+	left: 12px;
+}
+
+.spc-lightbox__next {
+	right: 12px;
+}
+
+@media (max-width: $bp-mobile-max) {
+	.spc-lightbox {
+		padding: 56px 12px 72px;
+	}
+
+	.spc-lightbox__prev,
+	.spc-lightbox__next {
+		top: auto;
+		bottom: 12px;
+		margin-top: 0;
+	}
+
+	.spc-lightbox__prev {
+		left: calc(50% - 56px);
+	}
+
+	.spc-lightbox__next {
+		right: calc(50% - 56px);
+	}
+}
+
+/* -------------------------------------------------------------------------- */
+/* Reduced motion                                                             */
+/* -------------------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+	.spc .spc-slide__img,
+	.spc .spc-arrow,
+	.spc .spc-arrow__icon svg,
+	.spc-cursor,
+	.spc-cursor__inner,
+	.spc-lightbox,
+	.spc-lightbox__img {
+		transition: none;
+	}
+}

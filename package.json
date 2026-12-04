@@ -1,0 +1,36 @@
+{
+  "name": "project-carousel-block",
+  "version": "1.0.0",
+  "description": "Project Carousel as a native Gutenberg block.",
+  "private": true,
+  "license": "GPL-2.0-or-later",
+  "scripts": {
+    "build": "wp-scripts build --webpack-copy-php",
+    "start": "wp-scripts start --webpack-copy-php",
+    "typecheck": "tsc --noEmit",
+    "lint:js": "wp-scripts lint-js src",
+    "plugin-zip": "wp-scripts plugin-zip"
+  },
+  "files": [
+    "build",
+    "includes",
+    "project-carousel-block.php",
+    "README.md"
+  ],
+  "dependencies": {
+    "swiper": "^12.0.2"
+  },
+  "devDependencies": {
+    "@wordpress/block-editor": "*",
+    "@wordpress/blocks": "*",
+    "@wordpress/components": "*",
+    "@wordpress/compose": "*",
+    "@wordpress/data": "*",
+    "@wordpress/element": "*",
+    "@wordpress/i18n": "*",
+    "@wordpress/icons": "*",
+    "@wordpress/scripts": "^30.0.0",
+    "@types/react": "^18.3.0",
+    "typescript": "^5.9.2"
+  }
+}
