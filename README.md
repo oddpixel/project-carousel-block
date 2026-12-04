@@ -2,6 +2,8 @@
 
 A native Gutenberg block (`oddpixel/project-carousel`) for showcasing projects in a Swiper-powered image carousel, with cursor-follow, arrow or dot navigation, hover animations and a built-in lightbox.
 
+![Project Carousel block on the frontend: three project images with captions, arrow buttons, pagination dots and the "View Project" cursor button](project-carousel-screenshot.png)
+
 ## Development
 
 ```bash
